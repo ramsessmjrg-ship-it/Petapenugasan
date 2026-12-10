@@ -201,8 +201,9 @@ body{display:flex;flex-direction:column;font:14px/1.45 "Segoe UI",Roboto,system-
   .sp-side-btn{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 4px;border-radius:10px;background:#fff;border:1.5px solid #C5D7D6;font-size:11.5px;font-weight:700;color:#10262C;white-space:nowrap}
   .sp-side-btn.on{border-color:#10262C;box-shadow:0 0 0 2px rgba(16,38,44,.15);background:#EAF3F2}
   .sp-add-btn{border-style:dashed;border-color:#0F5C63;color:#0F5C63;background:#F2F8F8}
-  .sp-parts{display:grid;gap:5px;max-height:112px;overflow-y:auto}
+  .sp-parts{display:grid;gap:5px;max-height:130px;overflow-y:auto}
   .sp-row{display:grid;gap:3px;background:#fff;border:1px solid #DCE7E6;border-radius:10px;padding:5px 8px;font-size:11.5px}
+  .sp-row.on{border-color:#0F5C63;background:#F0F8F7;box-shadow:0 0 0 1px rgba(15,92,99,.18)}
   .sp-row-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .sp-lbl{display:flex;align-items:center;gap:6px;font-weight:700;min-width:0}
   .sp-dot{width:11px;height:11px;border-radius:50%;flex:none}
@@ -1182,10 +1183,11 @@ function drawSplitList(parts){
       _nearCache[k]=out;return out;
     }catch(e){return ''}
   }
-  (parts||[]).forEach(pt=>{
+  const ordered=[...(parts||[])].sort((a,b)=>(a.num-1===activeSide?-1:b.num-1===activeSide?1:a.num-b.num));
+  ordered.forEach(pt=>{
     const fmt=p=>p[0].toFixed(5)+', '+p[1].toFixed(5);
     const dir=p=>window.open('https://www.google.com/maps/dir/?api=1&destination='+p[0].toFixed(6)+','+p[1].toFixed(6)+'&travelmode=driving','_blank','noopener');
-    const row=document.createElement('div');row.className='sp-row';
+    const row=document.createElement('div');row.className='sp-row'+(pt.num-1===activeSide?' on':'');
     const top=document.createElement('div');top.className='sp-row-top';
     const lb=document.createElement('div');lb.className='sp-lbl';
     lb.innerHTML='<span class="sp-dot" style="background:'+pt.col.c+'"></span><span>Sisi '+pt.num+' ('+pt.col.n+')</span>';
@@ -1246,6 +1248,7 @@ function drawSplitList(parts){
     shRow.append(bPdf,bTxt);
     row.append(top,shRow);lst.append(row);
   });
+  lst.scrollTop=0;
 }
 window._clearSplit=dropCache=>{
   splitOpen=false;sideLines=[[],[],[],[]];activeSide=0;splitG.clearLayers();
